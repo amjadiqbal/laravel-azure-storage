@@ -1,0 +1,25 @@
+# laravel-azure-storage
+
+> A Rust crate that adds an Azure Blob Storage disk to Laravel Rust apps (laravel-rust 0.5). The disk type is `AzureDisk`, and it has the same method names as `laravel::storage::Disk`. It is a community port of matthewbdaly/laravel-azure-storage and the Flysystem Azure adapter (both MIT), and it is not affiliated with Laravel or Microsoft.
+
+Install: `cargo add laravel-azure-storage`. Needs Rust 1.99+.
+
+## Setup
+- Register `laravel_azure_storage::AzureStorageServiceProvider::new()` in `src/app.rs`. Add more named disks with `.disk(name, AzureDiskConfig)`.
+- Get a disk with `laravel_azure_storage::disk("azure").await?`. In tests, `laravel_azure_storage::fake("azure").await?` swaps it for an in-memory disk.
+- Outside an app: `AzureDisk::new(AzureDiskConfig::connection_string(cs)?)`.
+- Laravel Rust 0.5 has no third-party disk driver API, so `laravel::storage::disk("azure")` does not work. Use this crate's `disk()`.
+
+## Environment
+AZURE_STORAGE_CONNECTION_STRING (UseDevelopmentStorage=true for Azurite), AZURE_STORAGE_ACCOUNT, AZURE_STORAGE_KEY, AZURE_STORAGE_SAS_TOKEN, AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET, AZURE_FEDERATED_TOKEN_FILE, IDENTITY_ENDPOINT/IDENTITY_HEADER (managed identity, with IMDS as the fallback), AZURE_STORAGE_AUTH (key|sas|entra|managed-identity|anonymous), AZURE_STORAGE_CONTAINER (default laravel), AZURE_STORAGE_ENDPOINT, AZURE_STORAGE_URL (CDN at the container root), AZURE_STORAGE_SAS_URL, AZURE_STORAGE_PREFIX, AZURE_STORAGE_RETRIES (3), AZURE_STORAGE_BLOCK_SIZE_MB (8), AZURE_STORAGE_CONCURRENCY (4), AZURE_STORAGE_CREATE_CONTAINER.
+
+## API
+- Same as Laravel's Disk: put, get, get_with_limit, json, read_stream, write_stream, put_file, put_file_as, exists, missing, metadata, size, last_modified, mime_type, delete, delete_directory, copy, move_to, files, all_files, directories, all_directories, make_directory, directory_exists, url, temporary_url, temporary_upload_url, download(path, name), response.
+- Azure-only: put_with(PutOptions: content_type, cache_control, content_disposition, meta, tier, tag, if_absent), put_if_absent, read_range, checksum, set_metadata, set_tier, tags, set_tags, temporary_url_with(TemporaryUrlOptions), visibility/set_visibility (per container), copy_to_disk/copy_from_disk (any laravel::storage::Disk), create_container, delete_container, assert_exists/assert_missing.
+- Errors are `laravel::Error`. Check the kind with `e.is::<NotFound>()`, `AlreadyExists`, `InvalidPath`, `TooLarge`, `AzureError` or `Unsupported`.
+- Temporary URLs are service SAS with an account key, user-delegation SAS with Entra ID, or the configured token on a SAS-token disk. An upload URL is a PUT that must send the `UploadUrl.headers`.
+- Test helper: `testing::Azurite::{is_running, disk, connection_string, config}`.
+
+## Links
+- https://docs.rs/laravel-azure-storage
+- https://github.com/amjadiqbal/laravel-azure-storage

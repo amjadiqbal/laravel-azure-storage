@@ -1,0 +1,45 @@
+[package]
+name = "laravel-azure-storage"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Azure Blob Storage disk for Laravel Rust: streaming block uploads, SAS and user-delegation temporary URLs (download and upload), CDN URLs, Entra ID / managed identity, connection strings, metadata, tiers, tags, retries, Azurite and an in-memory fake. Community port of matthewbdaly/laravel-azure-storage."
+license = "MIT"
+repository = "https://github.com/amjadiqbal/laravel-azure-storage"
+documentation = "https://docs.rs/laravel-azure-storage"
+readme = "README.md"
+keywords = ["laravel", "azure", "blob", "storage", "azurite"]
+categories = ["filesystem", "web-programming", "api-bindings"]
+authors = ["Amjad Iqbal"]
+include = ["src/**/*", "tests/**/*", "README.md", "CHANGELOG.md", "llms.txt", "LICENSE"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "0.5", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "stream", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
+base64 = "0.23"
+hmac = "0.13"
+sha2 = "0.11"
+md-5 = "0.11"
+bytes = "1"
+futures-util = "0.3"
+httpdate = "1"
+jiff = "1"
+percent-encoding = "2"
+url = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1.38", features = ["time", "fs", "io-util", "sync"] }
+tokio-util = { version = "0.7", features = ["io"] }
+mime_guess = "2"
+
+[dev-dependencies]
+tokio = { version = "1.38", features = ["macros", "rt-multi-thread"] }
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
