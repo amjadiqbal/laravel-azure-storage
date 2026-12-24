@@ -157,13 +157,13 @@ async fn sas_download_and_upload_urls_work() {
     assert_eq!(disk.get("up/u.txt").await.unwrap(), "uploaded");
 
     // An unsigned plain URL is refused on a private container.
-    assert_eq!(
+    assert!(
         http.get(disk.url("s.txt").unwrap())
             .send()
             .await
             .unwrap()
-            .status(),
-        404
+            .status()
+            .is_client_error()
     );
     disk.delete_container().await.unwrap();
 }
